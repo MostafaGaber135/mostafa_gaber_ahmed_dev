@@ -117,6 +117,9 @@ export default function Home() {
                   <h3>{p.title}</h3>
                   <p>{p.description}</p>
                   <p className="metric">▲ {p.highlight}</p>
+                  {p.points && (
+                    <ul className="points">{p.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+                  )}
                   <ul className="chips" aria-label="Tech stack">
                     {p.stack.map((s) => <li className="chip" key={s}>{s}</li>)}
                   </ul>
@@ -139,7 +142,7 @@ export default function Home() {
             {stack.map((g) => (
               <div key={g.group}>
                 <h3>{g.group}</h3>
-                <ul>{g.items.map(([n, d]) => <li key={n}>{n}<span>{d}</span></li>)}</ul>
+                <ul>{g.items.map(([n, d]) => <li key={n}>{n}{d && <span>{d}</span>}</li>)}</ul>
               </div>
             ))}
           </div>
@@ -151,7 +154,12 @@ export default function Home() {
             {experience.map((e) => (
               <li className="row" key={e.title}>
                 <div className="when">{e.when}</div>
-                <div><h3>{e.title}</h3><p>{e.text}</p></div>
+                <div>
+                  <h3>{e.title}</h3>
+                  {e.roles?.map(([r, w]) => <p className="role" key={r}>{r}<span>{w}</span></p>)}
+                  {e.text && <p>{e.text}</p>}
+                  {e.points && <ul className="points">{e.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>}
+                </div>
               </li>
             ))}
           </ol>
@@ -161,7 +169,7 @@ export default function Home() {
           <div>
             <p className="label">04 · contact</p>
             <h2 id="contact-title">Let&apos;s build something <span className="accent">fast</span>.</h2>
-            <p className="muted narrow">Open to frontend roles and freelance projects. Based in Egypt, working in Arabic and English.</p>
+            <p className="muted narrow">Open to frontend roles and freelance projects. Based in Egypt, working in Arabic (native) and English (B2).</p>
           </div>
           <div className="term">
             <div><span className="p">~$</span> echo $EMAIL</div>

@@ -129,7 +129,7 @@ h2 { font: 600 clamp(1.8rem, 4vw, 2.6rem)/1.1 var(--display); margin: 8px 0 0; t
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; padding: 6px 0 0; list-style: none; }
 .chip { font: 500 0.72rem/1 var(--mono); padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
 
-.stack { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.stack { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 20px; }
 .stack h3 { font: 600 0.8rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
 .stack ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .stack li { border-bottom: 1px solid var(--line); padding-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
@@ -140,6 +140,11 @@ h2 { font: 600 clamp(1.8rem, 4vw, 2.6rem)/1.1 var(--display); margin: 8px 0 0; t
 .row .when { font: 500 0.8rem/1.6 var(--mono); color: var(--muted); }
 .row h3 { margin: 0 0 4px; font: 600 1.15rem/1.3 var(--display); }
 .row p { margin: 0; color: var(--muted); }
+.row .role { color: var(--fg); font: 500 0.85rem/1.6 var(--mono); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.row .role span { color: var(--muted); }
+.points { margin: 8px 0 0; padding-left: 18px; color: var(--muted); display: grid; gap: 6px; }
+.points li::marker { color: var(--accent); }
+.proj .points { margin: 0; font-size: 0.92rem; }
 
 .contact { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center; }
 .contact h2 { font-size: clamp(2.2rem, 6vw, 4rem); }
