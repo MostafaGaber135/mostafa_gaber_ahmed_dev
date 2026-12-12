@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+
+Host: https://mostafagaberahmed.site
+Sitemap: https://mostafagaberahmed.site/sitemap.xml

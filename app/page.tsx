@@ -51,7 +51,7 @@ const jsonLd = {
   email: `mailto:${site.email}`,
   address: { "@type": "PostalAddress", addressCountry: "EG" },
   sameAs: [site.github, site.linkedin],
-  knowsAbout: ["React", "Next.js", "TypeScript", "Redux", "Tailwind CSS", "Frontend Development"],
+  knowsAbout: ["React", "Next.js", "TypeScript", "Redux Toolkit", "Tailwind CSS", "Node.js", "PostgreSQL", "Vitest", "Playwright", "Frontend Development"],
   worksFor: { "@type": "Organization", name: "PentaValue" },
   alumniOf: [
     { "@type": "CollegeOrUniversity", name: "Egyptian E-Learning University" },
@@ -86,8 +86,8 @@ export default function Home() {
               <span className="accent">Frontend</span> Developer
             </h1>
             <p className="lede">
-              I build production React, Next.js and TypeScript apps, from role-based access control to multi-step
-              approval workflows, with a focus on clean component architecture and performance.
+              I build production React, Next.js and TypeScript apps and own features end to end, from component
+              architecture and permission logic to API integration, testing and production fixes.
             </p>
             <div className="cta">
               <a className="btn primary" href="#work">View projects →</a>
@@ -98,9 +98,9 @@ export default function Home() {
           <aside className="meter" aria-label="Highlights">
             <FrameMeter />
             <div className="vitals">
-              <div className="vital"><b className="good">48+</b><small>modules in PentaFlow</small></div>
-              <div className="vital"><b className="good">33</b><small>Redux slices</small></div>
-              <div className="vital"><b className="good">−30%</b><small>load time, PassAhead</small></div>
+              <div className="vital"><b className="good">50+</b><small>modules in PentaFlow</small></div>
+              <div className="vital"><b className="good">40+</b><small>production bugs fixed</small></div>
+              <div className="vital"><b className="good">600+</b><small>tests in Sakan</small></div>
             </div>
           </aside>
         </header>
