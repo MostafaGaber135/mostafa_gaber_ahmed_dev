@@ -50,7 +50,6 @@ export const projects: Project[] = [
       "Employee Requests workflow: Draft → Submitted → Approved/Rejected, reviewer routing, comments and audit history.",
     ],
     stack: ["React", "Redux Toolkit", "MUI", "Vite", "Vitest", "Node.js", "Sequelize"],
-    note: "Internal platform · not public",
     tone: "accent",
   },
   {

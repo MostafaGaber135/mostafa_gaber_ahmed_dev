@@ -127,9 +127,9 @@ export default function Home() {
                     <a className="btn self-start" href={p.link} target="_blank" rel="noopener noreferrer">
                       Live demo ↗<span className="sr-only"> for {p.title}</span>
                     </a>
-                  ) : (
+                  ) : p.note ? (
                     <span className="label">{p.note}</span>
-                  )}
+                  ) : null}
                 </div>
               </article>
             ))}
