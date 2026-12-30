@@ -741,6 +741,15 @@ h1 {
   }
 }
 @media print {
+  :root {
+    --page: #fff;
+    --ink: #000;
+    --soft: #333;
+  }
+  .button {
+    background: none;
+    color: var(--ink);
+  }
   .bar,
   .skip,
   .track,
