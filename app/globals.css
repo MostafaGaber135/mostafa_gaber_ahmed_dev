@@ -584,7 +584,7 @@ h1 {
   padding-top: var(--bar);
 }
 .stage-column .stage {
-  height: clamp(11rem, 33svh, 100cqi); /* a third of the screen, so the words come soon */
+  height: clamp(10rem, 28svh, 100cqi); /* with the bar a third of the screen, so the words come soon */
 }
 .band-words,
 .band-shots {
@@ -592,16 +592,21 @@ h1 {
   position: relative;
   z-index: 2;
 }
+.band-words {
+  container-type: inline-size;
+}
 .band-shots {
   grid-area: shots;
 }
 
 .band h2 {
-  font-size: clamp(2.6rem, 19.5cqi, 9rem); /* CodeMap, the longest name, still fits */
+  font-size: min(20cqi, 9rem); /* CodeMap, the longest name, still fits */
+  white-space: nowrap;
   line-height: 0.98;
   letter-spacing: -0.045em;
 }
 :lang(ar) .band h2 {
+  font-size: min(18.5cqi, 9rem);
   line-height: 1.25;
   letter-spacing: 0;
 }
@@ -653,13 +658,12 @@ h1 {
   gap: 0.75rem 1.25rem;
 }
 .demo p {
-  flex: 1 1 15rem;
+  flex: 1 0 100%;
   color: var(--soft);
   line-height: 1.5;
 }
 
 .to-screens {
-  margin-top: 0.5rem;
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -679,6 +683,10 @@ h1 {
   width: 100%;
   height: auto;
   border-radius: clamp(0.5rem, 1cqi, 1.1rem);
+}
+/* On paper, white screens need an edge */
+.band-codemap .band-shots img {
+  outline: 1px solid var(--rule);
 }
 .band-shots .phone {
   order: -1; /* on a phone this is the one that can be read, so it comes first */
@@ -704,7 +712,7 @@ h1 {
   }
   .band-words {
     align-self: center;
-    padding-block: calc(var(--bar) + clamp(0.5rem, 3svh, 3rem)) 1.5rem;
+    padding-block: calc(var(--bar) + clamp(0.25rem, 1.2svh, 2rem)) 0.5rem;
   }
   .stage-column {
     margin-inline: 0 calc(var(--edge) * -0.6);
@@ -712,10 +720,18 @@ h1 {
   .stage-column .stage {
     position: sticky;
     top: var(--bar);
-    height: min(100svh - var(--bar), 64cqi);
+    height: min(82svh - var(--bar), 64cqi); /* the real screens look in from below */
+    min-height: 13rem;
   }
   .band h2 {
-    font-size: clamp(2.6rem, min(9.8cqi, 19svh), 17rem);
+    font-size: min(20cqi, 13.5svh);
+  }
+  :lang(ar) .band h2 {
+    font-size: min(18.5cqi, 12.5svh);
+    line-height: 1.2;
+  }
+  .facts li {
+    padding-block: clamp(0.3rem, 0.75svh, 0.75rem);
   }
   .band-shots {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.4621fr);
@@ -729,7 +745,7 @@ h1 {
 /* Very wide screens: the words, the real screens and the building stand in one row */
 @media (min-aspect-ratio: 22/10) and (min-width: 100em) {
   .band-grid {
-    grid-template: "words shots stage" / minmax(0, 27fr) minmax(0, 43fr) minmax(0, 30fr);
+    grid-template: "words shots stage" / minmax(0, 25fr) minmax(0, 48fr) minmax(0, 27fr);
     column-gap: clamp(2rem, 3cqi, 8rem);
     padding-bottom: 0;
   }
@@ -743,8 +759,17 @@ h1 {
     align-content: center;
     gap: clamp(1rem, 1.3cqi, 3.5rem);
   }
+  .stage-column .stage {
+    height: min(100svh - var(--bar), 64cqi);
+  }
   .band h2 {
-    font-size: clamp(3.5rem, min(5.9cqi, 19svh), 17rem);
+    font-size: min(20cqi, 19svh);
+  }
+  :lang(ar) .band h2 {
+    font-size: min(18.5cqi, 16svh);
+  }
+  .to-screens {
+    display: none; /* they stand right beside the text */
   }
 }
 
@@ -936,6 +961,25 @@ button.button {
   padding: 1.25rem var(--edge) max(1.5rem, env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--rule);
   color: var(--soft);
+}
+
+.lost {
+  max-width: 44rem;
+  margin: auto;
+  padding: clamp(2rem, 12vh, 9rem) var(--edge);
+  display: grid;
+  gap: 1rem;
+}
+.lost h1,
+.lost h2 {
+  font-size: clamp(1.75rem, 7cqi, 3.25rem);
+  line-height: 1.2;
+}
+.lost > div {
+  margin-top: 3rem;
+  display: grid;
+  gap: 1rem;
+  text-align: start;
 }
 
 /* ── Changing language ───────────────────────────────────────────────────────────────────────── */

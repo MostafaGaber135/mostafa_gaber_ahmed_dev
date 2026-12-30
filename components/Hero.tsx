@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { links, PROJECTS, type Locale, type Text } from "@/lib/content";
 import { SPOTS } from "@/lib/city/spots";
 import { CityPicture } from "./Picture";
+import { whole } from "./whole";
 
 /** Position of a building in each still picture. In Arabic the picture is mirrored, so left becomes right. */
 const spotStyle = (i: number, locale: Locale) => {
@@ -15,9 +16,6 @@ const spotStyle = (i: number, locale: Locale) => {
   }
   return vars as CSSProperties;
 };
-
-/** Keeps words such as "full-time" and "Full-Stack" on one line. */
-const whole = (text: string) => text.split(/(\w+-\w+)/).map((part, i) => (i % 2 ? <span className="whole" key={i}>{part}</span> : part));
 
 export default function Hero({ t, locale }: { t: Text; locale: Locale }) {
   return (
