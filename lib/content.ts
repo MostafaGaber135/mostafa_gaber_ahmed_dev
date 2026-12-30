@@ -106,10 +106,10 @@ const en = {
       company: "PentaValue",
       when: "Jan 2026 to present",
       done: [
-        "Build PentaFlow, an internal Jira-like platform with 50+ modules, using React, Node.js and TypeScript.",
-        "Built ERP/HR integration in Node.js and MySQL, and an Employee Requests module that replaced Excel.",
+        "Build PentaFlow, an internal Jira-like platform with 40+ modules, using React, Node.js and TypeScript.",
+        "Worked on ERP/HR integration in Node.js and MySQL, and built an Employee Requests module that replaced Excel.",
         "Applied 2-layer role-based access on the frontend: company features and per-project roles.",
-        "Fixed 40+ production bugs, including an IDOR security flaw, and wrote 45+ unit test suites.",
+        "Fixed 60+ bugs, including a broken access control flaw, and wrote 45+ unit test suites.",
       ],
     },
     {
@@ -212,10 +212,10 @@ const ar: typeof en = {
       company: "PentaValue",
       when: "من يناير 2026 حتى الآن",
       done: [
-        "أعمل على بناء PentaFlow، منصة داخلية تشبه Jira فيها أكثر من 50 وحدة، باستخدام React وNode.js وTypeScript.",
-        "بنيت الربط بين ERP وHR باستخدام Node.js وMySQL، ووحدة لطلبات الموظفين حلّت محل Excel.",
+        "أعمل على بناء PentaFlow، منصة داخلية تشبه Jira فيها أكثر من 40 وحدة، باستخدام React وNode.js وTypeScript.",
+        "شاركت في الربط بين ERP وHR باستخدام Node.js وMySQL، وبنيت وحدة لطلبات الموظفين حلّت محل Excel.",
         "طبّقت صلاحيات من مستويين في الواجهة: مزايا الشركة، ودور المستخدم في كل مشروع.",
-        "أصلحت أكثر من 40 خطأ في بيئة التشغيل، منها ثغرة أمنية من نوع IDOR، وكتبت أكثر من 45 مجموعة اختبارات للوحدات.",
+        "أصلحت أكثر من 60 خطأ، منها ثغرة في صلاحيات الوصول، وكتبت أكثر من 45 مجموعة اختبارات للوحدات.",
       ],
     },
     {
