@@ -302,6 +302,10 @@ main {
 .spots {
   z-index: 2;
 }
+/* The canvas is drawn over the pinned stage, so the names have to come in front of it */
+[data-city="live"] .hero .stage {
+  z-index: 2;
+}
 [data-city="live"] .spots > div {
   margin: 0;
   width: 100%;
@@ -333,6 +337,12 @@ main {
   transform: translate(-50%, 0.4rem);
   transition: opacity 0.2s, transform 0.3s var(--calm);
   pointer-events: none;
+}
+/* Beside the mast on the clock tower, not across it */
+.spot[href="#hrflow"] span {
+  left: auto;
+  inset-inline-start: 42%;
+  translate: 50% 0; /* undoes the centring below */
 }
 .spot:focus-visible span,
 .spot:active span,
