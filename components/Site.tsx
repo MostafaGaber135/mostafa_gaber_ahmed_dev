@@ -177,7 +177,7 @@ export default function Site({ initial }: { initial: Locale }) {
       next.srcset = img.srcset.replaceAll(from, to);
     }
     const { fontFamily } = getComputedStyle(document.body);
-    for (const weight of [400, 600]) void document.fonts.load(`${weight} 1em ${fontFamily}`, content[other].name);
+    for (const weight of [400, 600]) void document.fonts.load(`${weight} 1em ${fontFamily}`, content[other].name).catch(() => {});
   };
   const change = (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
