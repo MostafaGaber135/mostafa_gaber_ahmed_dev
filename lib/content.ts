@@ -1,5 +1,8 @@
 export type Locale = "en" | "ar";
 
+/** The one real address: without www, which does not exist. */
+export const ADDRESS = "https://mostafagaberahmed.com";
+
 export const links = {
   email: "mostafagaber1234560@gmail.com",
   linkedin: "https://www.linkedin.com/in/mostafagaberahmed",

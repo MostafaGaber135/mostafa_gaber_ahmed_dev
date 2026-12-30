@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { content, pathOf, type Locale } from "@/lib/content";
+import { ADDRESS, content, pathOf, type Locale } from "@/lib/content";
 import "./globals.css";
 
 // Alexandria covers Latin and Arabic with one character. Only the two weights in use are hosted here.
@@ -26,8 +26,7 @@ const arabic = localFont({
 });
 
 export const metadataFor = (locale: Locale): Metadata => ({
-  // The bare domain redirects to www, so www is the one real address
-  metadataBase: new URL("https://www.mostafagaberahmed.site"),
+  metadataBase: new URL(ADDRESS),
   title: content[locale].title,
   description: content[locale].description,
   alternates: { canonical: pathOf(locale), languages: { en: "/", ar: "/ar/", "x-default": "/" } },
