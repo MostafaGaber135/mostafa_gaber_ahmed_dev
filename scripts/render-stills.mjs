@@ -32,7 +32,7 @@ await page.addScriptTag({ content: bundle.outputFiles[0].text });
 mkdirSync(`${root}public/city`, { recursive: true });
 const shots = {};
 const encoding = [];
-for (const shot of ["square", "wide", "ultra", "sakan"]) {
+for (const shot of ["square", "wide", "ultra", "sakan", "hrflow", "codemap"]) {
   for (const theme of ["light", "dark"]) {
     const { url, links, aspect, widths } = await page.evaluate(
       async ({ shot, theme }) => {
@@ -46,7 +46,7 @@ for (const shot of ["square", "wide", "ultra", "sakan"]) {
         const city = new City(document.createElement("canvas"), { theme, rtl: false, small: false });
         await city.load(await loadLight());
         window.devicePixelRatio = 2;
-        city.layout(w, h, [{ shot, box }]);
+        city.layout(w, h, [[{ shot, box }, { shot, box }]]);
         // Openings show the first moment of the camera move, projects show the finished work.
         city.still(0, chapter ? 1 : 0, chapter);
         const url = city.size.canvas.toDataURL("image/png");

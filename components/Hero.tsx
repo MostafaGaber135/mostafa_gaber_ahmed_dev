@@ -30,7 +30,7 @@ export default function Hero({ t, locale }: { t: Text; locale: Locale }) {
         <p className="status">{whole(t.status)}</p>
         <div className="actions">
           <a className="button" href="#sakan">{t.seeProjects}</a>
-          <a className="button quiet" href={links.cvFullStack} download>{t.downloadCv}</a>
+          <a className="button quiet" href={links.cvFullStack} download data-count="cv_download:version:full-stack">{t.downloadCv}</a>
         </div>
       </div>
       <div className="stage">
@@ -38,7 +38,7 @@ export default function Hero({ t, locale }: { t: Text; locale: Locale }) {
         <nav className="frame spots" aria-label={t.city}>
           <div>
             {PROJECTS.map((id, i) => (
-              <a className="spot" key={id} href={`#${id}`} style={spotStyle(i, locale)} draggable={false}><span>{t.names[id]}</span></a>
+              <a className="spot" key={id} href={`#${id}`} data-count={`scene_open:building:${id}`} style={spotStyle(i, locale)} draggable={false}><span>{t.names[id]}</span></a>
             ))}
           </div>
         </nav>

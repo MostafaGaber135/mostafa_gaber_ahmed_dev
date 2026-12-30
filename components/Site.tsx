@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import type { CityHandle } from "@/lib/city/mount";
-import { content, localeOf, pathOf, type Locale } from "@/lib/content";
+import { content, localeOf, pathOf, PROJECTS, type Locale } from "@/lib/content";
+import { count, countSections, startCounting } from "@/lib/count";
+import About from "./About";
 import Band from "./Band";
 import Hero, { SectionLinks } from "./Hero";
 
@@ -119,6 +121,30 @@ export default function Site({ initial }: { initial: Locale }) {
     };
   }, []);
 
+  // Statistics start last. Links say what they count in data-count: "event:property:value".
+  useEffect(() => {
+    let stop = () => {};
+    const start = () => {
+      startCounting();
+      stop = countSections(document.querySelectorAll("main section[id]"));
+    };
+    const timer = setTimeout(() => (document.readyState === "complete" ? start() : window.addEventListener("load", start, { once: true })), 0);
+    const click = (e: Event) => {
+      if (e.type === "auxclick" && (e as globalThis.MouseEvent).button !== 1) return;
+      const what = (e.target as Element).closest<HTMLElement>("[data-count]")?.dataset.count?.split(":");
+      if (what) count(what[0], { [what[1]]: what[2] });
+    };
+    document.addEventListener("click", click);
+    document.addEventListener("auxclick", click);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("load", start);
+      document.removeEventListener("click", click);
+      document.removeEventListener("auxclick", click);
+      stop();
+    };
+  }, []);
+
   // The bar takes the colour of the section behind it
   useEffect(() => {
     const bar = document.querySelector<HTMLElement>(".bar")!;
@@ -156,6 +182,7 @@ export default function Site({ initial }: { initial: Locale }) {
   const change = (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    if (!busy.current) count("language_switch", { to: other });
     void show(other, true);
   };
 
@@ -172,10 +199,12 @@ export default function Site({ initial }: { initial: Locale }) {
       <main>
         <div className="opening" ref={opening}>
           <Hero t={t} locale={locale} />
-          <Band id="sakan" t={t} locale={locale} />
+          {PROJECTS.map((id) => <Band key={id} id={id} t={t} locale={locale} />)}
           <div className="track" aria-hidden="true" />
         </div>
+        <About t={t} locale={locale} />
       </main>
+      <footer className="foot swap"><p>{t.noCookies}</p></footer>
     </>
   );
 }

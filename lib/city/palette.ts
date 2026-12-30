@@ -50,6 +50,7 @@ export const SLOT = {
   trainGlass: 47,
   trainBand: 48,
   sign: 49,
+  vault: 58,
   station: 50, // 50 to 57: one per stop
   // Windows, one slot each
   sakanWindow: 64, // 64 to 105
@@ -80,8 +81,9 @@ const both = (theme: Theme): Record<number, Paint> => {
     [SLOT.dark]: ["#3b3d40", undefined, 0.4],
     [SLOT.lamp]: ["#f4f1ea", day ? undefined : "#ffe3b0"],
 
-    [SLOT.teal]: ["#0e6b6f"],
-    [SLOT.tealDeep]: ["#0a4f53"],
+    // Lighter than the bands of the page, so that no building sinks into its own colour
+    [SLOT.teal]: [day ? "#86cdc7" : "#9fdcd6", day ? undefined : "#2f7774"],
+    [SLOT.tealDeep]: [day ? "#4fa3a0" : "#6cb5b1", day ? undefined : "#205c5b"],
     [SLOT.ivory]: ["#f7f4ec"],
     [SLOT.roof]: ["#dcd8ce"],
     [SLOT.door]: [day ? "#ffd9a0" : "#5a4a30", day ? "#5a3a12" : "#ffc878"],
@@ -91,18 +93,19 @@ const both = (theme: Theme): Record<number, Paint> => {
     [SLOT.paperHead]: ["#0e6b6f"],
     [SLOT.plant]: [day ? "#bfc9c4" : "#8d9a96"],
 
-    [SLOT.indigo]: ["#4338ca", undefined, 0.25],
-    [SLOT.indigoDeep]: ["#3730a3", undefined, 0.2],
+    [SLOT.indigo]: [day ? "#7a72f5" : "#a49eff", day ? undefined : "#4c45b8", 0.25],
+    [SLOT.indigoDeep]: [day ? "#5a51dd" : "#6f67e6", day ? undefined : "#38319a", 0.2],
     [SLOT.fin]: ["#f4f4fa"],
     [SLOT.face]: ["#ffffff", day ? undefined : "#c9cbea"],
     [SLOT.hand]: ["#1e1b4b"],
     [SLOT.second]: [day ? "#4338ca" : "#5b50e6"],
     [SLOT.lobby]: [day ? "#5d57cf" : "#4a4590", day ? "#14122e" : "#c8c4ff", 0.6],
-    [SLOT.personA]: ["#4338ca"],
+    [SLOT.personA]: [day ? "#4338ca" : "#a29cff"],
     [SLOT.personB]: ["#8b86e0"],
     [SLOT.gate]: ["#c7cbff"],
 
     [SLOT.shell]: ["#f7f3ea"],
+    [SLOT.vault]: [day ? "#e0b566" : "#e0ac58", day ? undefined : "#5a4218"],
     [SLOT.ink]: ["#1c2321"],
     [SLOT.casing]: ["#fffdf8"],
     [SLOT.jsLine]: [day ? "#b8781b" : "#d99a3d"],
@@ -130,7 +133,7 @@ export function paint(theme: Theme): Uint8Array {
 /** Window colours: dark glass when off, warm light when on. */
 export const GLASS = {
   sakan: { light: { off: "#1f4346", on: "#ffd894", glow: "#c98f3d" }, dark: { off: "#16292b", on: "#7a5a2c", glow: "#ffc56e" } },
-  office: { light: { off: "#332c9c", on: "#a9a5f7", glow: "#2c2a66" }, dark: { off: "#2a2766", on: "#4d4aa0", glow: "#d7d4ff" } },
+  office: { light: { off: "#3d36b0", on: "#cfccff", glow: "#2c2a66" }, dark: { off: "#2a2766", on: "#4d4aa0", glow: "#d7d4ff" } },
   station: { light: { off: "#fffdf8", on: "#e2a84f", glow: "#3d2705" }, dark: { off: "#d8d2c4", on: "#e2a84f", glow: "#a86f1c" } },
 } as const;
 
