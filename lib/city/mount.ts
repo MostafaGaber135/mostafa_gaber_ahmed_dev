@@ -137,6 +137,7 @@ export async function mountCity(opening: HTMLElement, rtl: boolean, onGone: () =
   };
 
   try {
+    await new Promise((done) => setTimeout(done));
     await city.load(await loadLight());
   } catch (error) {
     dispose();

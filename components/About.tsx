@@ -77,7 +77,7 @@ export default function About({ t, locale }: { t: Text; locale: Locale }) {
       <section className="part contact" id="contact" aria-labelledby="contact-title">
         <div className="swap">
           <h2 id="contact-title">{c.title}</h2>
-          <p className="email"><a href={`mailto:${links.email}`} dir="ltr" data-count="contact_click:way:email">{links.email}</a></p>
+          <p className="email"><a href={`mailto:${links.email}`} dir="ltr" data-count="contact_click:way:email">{links.email.split("@")[0]}@<wbr />{links.email.split("@")[1]}</a></p>
           <div className="actions">
             <CopyEmail t={t} />
             <a className="button quiet" href={links.linkedin} target="_blank" rel="noopener" data-count="contact_click:way:LinkedIn">LinkedIn<span className="hidden"> {t.newTab}</span></a>
