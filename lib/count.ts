@@ -1,15 +1,19 @@
-// Visitor statistics with Umami Cloud: no cookies, no personal data.
-// Without a website ID, or away from the real address, nothing is loaded and nothing is sent.
+// Statistics with Umami Cloud, and heatmaps and recordings of page use with Microsoft Clarity.
+// No cookies: Umami has none, and Clarity's cookies are turned off in its project settings.
+// Without an ID, or away from the real address, nothing is loaded and nothing is sent.
 import { ADDRESS } from "./content";
 
 type Data = Record<string, string>;
 declare global {
   interface Window {
     umami?: { track(name: string, data?: Data): unknown };
+    clarity?: { (...args: unknown[]): void; q?: unknown[][] };
   }
 }
 
 const ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? "";
+const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID ?? "";
+const onRealAddress = () => location.hostname === new URL(ADDRESS).hostname;
 let waiting: [string, Data][] = [];
 let state: "off" | "loading" | "on" = "off";
 
@@ -26,9 +30,24 @@ export function count(name: string, data: Data) {
   else if (state === "loading" && waiting.length < 30) waiting.push([name, data]);
 }
 
+/** Leaves out the browser that has switched Umami off for itself (localStorage umami.disabled). */
+function startClarity() {
+  if (!CLARITY_ID || window.clarity || !onRealAddress()) return;
+  try {
+    if (localStorage.getItem("umami.disabled")) return;
+  } catch {}
+  const queue: unknown[][] = [];
+  window.clarity = Object.assign((...args: unknown[]) => void queue.push(args), { q: queue });
+  const script = document.createElement("script");
+  script.src = `https://www.clarity.ms/tag/${CLARITY_ID}`;
+  script.async = true;
+  document.head.append(script);
+}
+
 /** Called once the page is ready. An ad blocker may stop the script: then nothing is counted. */
 export function startCounting() {
-  if (!ID || state !== "off" || location.hostname !== new URL(ADDRESS).hostname) return;
+  startClarity();
+  if (!ID || state !== "off" || !onRealAddress()) return;
   state = "loading";
   const script = document.createElement("script");
   script.src = "https://cloud.umami.is/script.js";

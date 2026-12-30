@@ -144,7 +144,7 @@ const en = {
     fullStack: "Full-stack CV",
     frontend: "Frontend CV",
   },
-  noCookies: "This site counts visits without cookies.",
+  noCookies: "This site counts visits and records how its pages are used, without cookies or names.",
   lost: { title: "This page does not exist", text: "The address may have changed. The projects are on the first page.", back: "Go to the first page" },
   names: { sakan: "Sakan", hrflow: "HRFlow", codemap: "CodeMap" } satisfies Record<ProjectId, string>,
 };
@@ -250,7 +250,7 @@ const ar: typeof en = {
     fullStack: "سيرة Full-Stack",
     frontend: "سيرة Frontend",
   },
-  noCookies: "يحسب هذا الموقع الزيارات بدون ملفات تعريف الارتباط (cookies).",
+  noCookies: "يحسب هذا الموقع الزيارات ويسجّل طريقة استخدام صفحاته، بدون ملفات تعريف الارتباط (cookies) وبدون أسماء.",
   lost: { title: "هذه الصفحة غير موجودة", text: "ربما تغيّر العنوان. المشاريع في الصفحة الأولى.", back: "اذهب إلى الصفحة الأولى" },
   names: { sakan: "سكن", hrflow: "HRFlow", codemap: "CodeMap" },
 };

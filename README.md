@@ -42,6 +42,8 @@ node scripts/render-stills.mjs     # draws the still pictures again
 
 Umami Cloud, without cookies. Set `NEXT_PUBLIC_UMAMI_WEBSITE_ID` in the Vercel project (Settings, Environment Variables, Production) and deploy again. Without it nothing is loaded. It only counts on `mostafagaberahmed.com`, never on localhost or previews.
 
+Microsoft Clarity (heatmaps and recordings) needs `NEXT_PUBLIC_CLARITY_ID` in Vercel (Production). Cookies must stay off in the Clarity project, because the footer says so.
+
 Events: `section_view`, `demo_open`, `cv_download`, `contact_click`, `language_switch`, `scene_open`. To see where visitors come from, share links such as `https://mostafagaberahmed.com/?utm_source=company-name`.
 
 ## Deploy
