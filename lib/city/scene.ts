@@ -32,9 +32,11 @@ import { GLASS, OFFICE_WINDOWS, paint, rgb, SAKAN_WINDOWS, SLOT, type Theme } fr
 import { depthFragment, depthVertex, floorFragment, floorVertex, modelFragment, modelVertex, shadeFragment, shadeVertex } from "./shader";
 import { basis, buildingPoints, LENS, SHOTS, solve, tileX, type Box, type ShotName } from "./shots";
 import type { Solid } from "./solid";
-import { CLOCK, HALF, hand, LEDGER, LINE, person, QUEUE, sheet, STOPS, TILES, trainCar } from "./tiles";
+import { CLOCK, HALF, hand, LEDGER, LINE, person, PITCH, QUEUE, sheet, STOPS, TILES, trainCar } from "./tiles";
 
 export type View = { shot: ShotName; box: Box };
+/** One stretch of the way: from one stop of the camera to the next. */
+export type Leg = readonly [from: View, to: View];
 export type CityOptions = {
   theme: Theme;
   rtl: boolean;
@@ -85,7 +87,9 @@ const SHEETS_FIRST = 3;
 const STEP = 1.15;
 const STEPS = 6;
 const WAITING = 6;
-const LAP = 8;
+/** The train: seconds at each stop, and tiles' units per second between them. */
+const DWELL = 0.55;
+const SPEED = 2.6;
 
 /** Same shuffle every time, so the still picture and the live scene agree. */
 function shuffled(n: number, seed: number) {
@@ -153,13 +157,16 @@ export class City {
   private palette: DataTexture;
   private paints = { light: paint("light"), dark: paint("dark") };
   private shared;
+  private lookAt = 0;
   private sheets!: InstancedMesh;
   private people!: InstancedMesh;
   private train!: InstancedMesh;
   private hands: { mesh: Mesh; side: number; kind: number }[] = [];
   private dummy = new Object3D();
 
-  private views: View[] = [];
+  private legs: Leg[] = [];
+  /** The building in front of the visitor, or -1. */
+  private near = -1;
   private from: Box[] | null = null;
   private width = 1;
   private height = 1;
@@ -197,8 +204,10 @@ export class City {
   private chosen = -1;
   private acts = [-1, -1, -1];
   private trainAt: number;
-  private trainMove: { from: number; to: number; t: number; time: number } | null = null;
+  private trainMove: { from: number; to: number; t: number; time: number; halts?: number[][] } | null = null;
   private stops = [0, 0, 0, 0, 0, 0];
+  /** How many people have checked in; the lights they turned on stay on. */
+  private checked = 0;
   private clockFrom: number;
   private windowOrder: number[];
   private officeOrder = shuffled(OFFICE_WINDOWS, 91);
@@ -397,18 +406,25 @@ export class City {
 
   // ── What the page tells the city ──────────────────────────────────────────────────────────────
 
-  /** Size of the canvas, and where the model stands before and after the current stretch of scroll. */
-  layout(width: number, height: number, views: View[]) {
-    this.views = views;
+  /** Size of the canvas, and the way of the camera through the page. */
+  layout(width: number, height: number, legs: Leg[]) {
+    this.legs = legs;
     this.width = width;
     this.height = height;
     this.wake();
   }
 
-  scroll(progress: number, jump = false) {
-    this.goal = clamp(progress);
+  /** Place on the way: 0 is the opening, 1 the first project, 2 the second. */
+  scroll(place: number, jump = false) {
+    this.goal = clamp(place, 0, this.legs.length);
     if (jump) this.progress = this.goal;
-    if (this.goal > 0.55 && this.views[1]?.shot === "sakan") this.play(0);
+    // Each building does its work when it arrives, from both directions
+    const near = Math.round(this.goal) - 1;
+    const here = near >= 0 && Math.abs(this.goal - near - 1) < 0.45 ? near : -1;
+    if (here !== this.near) {
+      this.near = here;
+      if (here >= 0) this.play(here);
+    }
     this.wake();
   }
 
@@ -416,7 +432,7 @@ export class City {
   face(rtl: boolean, animate: boolean) {
     const to = rtl ? 1 : 0;
     if (to === this.turning.to && this.turning.t < 1) return;
-    this.from = animate ? this.views.map((_, i) => this.boxOf(i)) : null;
+    this.from = animate ? this.legs.flatMap((_, i) => [this.boxOf(i * 2), this.boxOf(i * 2 + 1)]) : null;
     this.turning = { from: this.side, to, t: animate ? 0 : 1 };
     if (!animate) this.side = to;
     this.sendTrain(rtl ? PLATFORM.back : PLATFORM.front, animate ? 2.6 : 0, true);
@@ -443,12 +459,11 @@ export class City {
   }
 
   play(i: number) {
-    if (this.acts[i] >= 0) return;
     if (i === 2) {
       if (this.trainMove || this.turning.t < 1) return;
       this.stops.fill(0);
-      this.sendTrain(this.trainAt + (this.side > 0.5 ? -1 : 1) * lineLength, LAP);
-    } else {
+      this.runLine();
+    } else if (this.acts[i] < 0 || (i === 1 && this.acts[1] > STEP * STEPS)) {
       this.acts[i] = 0;
     }
     this.wake();
@@ -485,7 +500,11 @@ export class City {
     this.frozen = true;
     this.progress = this.goal = progress;
     this.intro = intro;
-    if (done) this.acts = [99, 99, -1];
+    if (done) {
+      this.acts = [99, 99, -1];
+      this.checked = STEPS;
+      this.stops.fill(1);
+    }
     this.fit();
     this.update(0);
     this.draw(REST);
@@ -607,7 +626,11 @@ export class City {
     if (this.trainMove) {
       const m = this.trainMove;
       m.t = m.time ? Math.min(1, m.t + dt / m.time) : 1;
-      this.trainAt = mix(m.from, m.to, smooth(m.t));
+      if (m.halts) {
+        const now = m.t * m.time;
+        const [start, end, a, b] = m.halts.findLast(([from]) => from <= now) ?? m.halts[0];
+        this.trainAt = mix(a, b, smooth(clamp((now - start) / (end - start))));
+      } else this.trainAt = mix(m.from, m.to, smooth(m.t));
       busy = true;
       if (m.t === 1) this.trainMove = null;
     }
@@ -669,6 +692,24 @@ export class City {
     }
     this.paletteDirty = true;
     return busy;
+  }
+
+  /** Once around the line, with a halt at every station. */
+  private runLine() {
+    const way = this.side > 0.5 ? -1 : 1;
+    const from = this.trainAt;
+    const ahead = STOP_AT.map((at) => ((((at - from) * way) % lineLength) + lineLength) % lineLength).sort((a, b) => a - b);
+    let time = 0;
+    let last = 0;
+    const halts = [...ahead.filter((d) => d > 0.2 && d < lineLength - 0.2), lineLength].map((d) => {
+      const start = time;
+      const end = start + 0.55 + (d - last) / SPEED;
+      const leg = [start, end, from + way * last, from + way * d];
+      last = d;
+      time = end + DWELL;
+      return leg;
+    });
+    this.trainMove = { from, to: from + way * lineLength, t: 0, time: time - DWELL, halts };
   }
 
   private sendTrain(to: number, time: number, loop = false) {
@@ -744,9 +785,10 @@ export class City {
       set(SLOT.sakanWindow + k, sakan, on, 0.9);
     });
     const checked = clamp(this.acts[1], 0, STEP * STEPS) / STEP;
+    this.checked = Math.max(this.checked, checked);
     this.officeOrder.forEach((k, i) => {
       const late = i - 30;
-      const on = late < 0 ? 0.85 : late < STEPS * 3 ? smooth(clamp((checked - Math.floor(late / 3) - 0.6) / 0.35)) : 0;
+      const on = late < 0 ? 0.85 : late < STEPS * 3 ? smooth(clamp((this.checked - Math.floor(late / 3) - 0.6) / 0.35)) : 0;
       set(SLOT.officeWindow + k, office, on * (0.75 + (k % 4) * 0.08), 0.9);
     });
     const passing = clamp(1 - Math.abs((checked % 1) - 0.3) / 0.3);
@@ -758,7 +800,7 @@ export class City {
   }
 
   private boxOf(i: number): Box {
-    const now = this.views[i]?.box ?? this.views[0].box;
+    const now = this.legs[i >> 1][i & 1].box;
     const old = this.from?.[i];
     if (!old || this.turning.t >= 1) return now;
     const e = glide(this.turning.t);
@@ -766,32 +808,39 @@ export class City {
   }
 
   private applyCamera() {
-    if (!this.views.length) return;
-    const a = SHOTS[this.views[0].shot];
-    const b = SHOTS[(this.views[1] ?? this.views[0]).shot];
-    const boxA = this.boxOf(0);
-    const boxB = this.boxOf(1);
+    if (!this.legs.length) return;
+    const leg = Math.min(this.legs.length - 1, Math.floor(this.progress));
+    const a = SHOTS[this.legs[leg][0].shot];
+    const b = SHOTS[this.legs[leg][1].shot];
+    const boxA = this.boxOf(leg * 2);
+    const boxB = this.boxOf(leg * 2 + 1);
+    // From one building to the next the tiles close up and the camera steps back a little, so it passes through one city
+    const visit = a.focus.length === 1;
     // First sideways, then closer: this keeps the building clear of the words that arrive beside it
-    const p = this.progress;
+    const p = this.progress - leg;
     const e = smooth(clamp(p / 0.8));
     const closer = smooth(clamp((p - 0.2) / 0.8));
     const place = smooth(clamp(p / 0.6));
     const rigA = solve(a, a.aspect);
     const rigB = solve(b, b.aspect);
     const start = 1 - arrive(this.intro);
+    const between = visit ? Math.sin(e * Math.PI) : 0;
     const box = { x: mix(boxA.x, boxB.x, place), y: mix(boxA.y, boxB.y, place), w: mix(boxA.w, boxB.w, place), h: mix(boxA.h, boxB.h, place) };
 
     // The angle for English, then walked around to the mirrored one for Arabic
-    const quiet = 1 - 0.35 * e;
+    const quiet = visit ? 0.65 : 1 - 0.35 * e;
     const own = mix(a.turn, b.turn, e) - start * 13;
     const turn = mix(own, 180 - own, this.side) - this.look.x * 7 * quiet;
     const rise = clamp(mix(a.rise, b.rise, e) + start * 5 + this.look.y * 3.5 * quiet, 9, 60);
     const { right, up, back } = basis(turn, rise);
     const flip = 1 - 2 * this.side;
-    const pivot = mix(rigA.pivot, rigB.pivot, e);
+    const drawn = between * 0.62; // how far the gaps have closed
+    const tileAt = (i: number) => mix(tileX(a, i), tileX(b, i), e) * (1 - drawn) + (i - 1) * PITCH * drawn;
+    const pivot = visit ? mix(tileAt(a.focus[0]), tileAt(b.focus[0]), e) : mix(rigA.pivot, rigB.pivot, e);
+    this.lookAt = pivot;
     const r = mix(rigA.right, rigB.right, e) * flip;
     const h = mix(rigA.up, rigB.up, e);
-    const d = rigA.back ** (1 - closer) * rigB.back ** closer * (1 + start * 0.12);
+    const d = rigA.back ** (1 - closer) * rigB.back ** closer * (1 + start * 0.12) * (1 + between * 0.3);
     const at = (k: number) => (k === 0 ? pivot : 0) + right[k] * r + up[k] * h;
     const cam = this.camera;
     cam.position.set(at(0) + back[0] * d, at(1) + back[1] * d, at(2) + back[2] * d);
@@ -804,11 +853,11 @@ export class City {
     cam.updateMatrixWorld();
 
     // Tiles part when one of them comes forward
-    const single = closer > 0.985 && b.focus.length === 1;
+    const single = p < 0.015 && visit ? a : closer > 0.985 ? b : null;
     const shown: number[] = [];
     this.tiles.forEach((tile, i) => {
-      tile.position.x = mix(tileX(a, i), tileX(b, i), e);
-      tile.visible = !single || b.focus.includes(i);
+      tile.position.x = tileAt(i);
+      tile.visible = !single || single.focus.includes(i);
       shown.push(tile.visible ? 1 : 0);
       const u = this.materials[i].uniforms;
       (this.materials[i].userData.lamps as number[][]).forEach(([x, y, z], k) => u.lampAt.value[k].set(x + tile.position.x, y, z));
@@ -823,7 +872,7 @@ export class City {
   }
 
   private aimSun() {
-    const near = this.tiles.filter((t) => t.visible && Math.abs(t.position.x - this.camera.position.x) < 60);
+    const near = this.tiles.filter((t) => t.visible && Math.abs(t.position.x - this.lookAt) < 27);
     const xs = near.map((t) => t.position.x);
     const lo = Math.min(...xs);
     const hi = Math.max(...xs);
@@ -850,7 +899,7 @@ export class City {
   }
 
   private draw({ probes, taps }: { probes: number; taps: number } = QUALITY[this.level]) {
-    if (!this.views.length) return;
+    if (!this.legs.length) return;
     const r = this.renderer;
     this.shared.samples.value = [probes, taps];
     if (this.sunDirty) {

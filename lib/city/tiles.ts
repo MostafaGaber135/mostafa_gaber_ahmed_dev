@@ -347,7 +347,7 @@ function codemap() {
   const spring = 0.09 + wall + 0.03;
   const half = deep + 0.12;
   const rise = 1.28;
-  s.vault(-long, long, spring, half, rise, SLOT.shell, 0, 1, 28, 6);
+  s.vault(-long, long, spring, half, rise, SLOT.vault, 0, 1, 28, 6);
   s.vault(-long, long, spring, half - 0.1, rise - 0.1, SLOT.shell, 0, 1, 20, 1);
   s.vault(-long + 0.06, long - 0.06, spring, half + 0.012, rise + 0.012, SLOT.hallGlass, 0.39, 0.61, 8, 6);
   for (let i = 0; i <= 6; i++) {

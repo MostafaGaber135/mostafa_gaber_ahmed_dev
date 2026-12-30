@@ -1,6 +1,6 @@
 import { heroShot } from "./frames";
 import { loadLight } from "./light";
-import { City } from "./scene";
+import { City, type Leg, type View } from "./scene";
 import { contain, SHOTS, type Box, type ShotName } from "./shots";
 
 export type CityHandle = {
@@ -18,8 +18,12 @@ export async function mountCity(opening: HTMLElement, rtl: boolean, onGone: () =
   const find = (name: string) => opening.querySelector<HTMLElement>(name)!;
   const track = find(".track");
   const heroStage = find(".hero .stage");
-  const bandColumn = find(".stage-column");
-  const bandStage = bandColumn.querySelector<HTMLElement>(".stage")!;
+  const bands = [...opening.querySelectorAll<HTMLElement>(".stage-column")].map((column) => ({
+    column,
+    stage: column.querySelector<HTMLElement>(".stage")!,
+    shot: column.dataset.shot as ShotName,
+  }));
+  const stages = [heroStage, ...bands.map((b) => b.stage)];
   const spots = [...opening.querySelectorAll<HTMLElement>(".spot")];
   const dark = matchMedia("(prefers-color-scheme: dark)");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -52,41 +56,73 @@ export async function mountCity(opening: HTMLElement, rtl: boolean, onGone: () =
     rtl,
     small: matchMedia("(max-width: 60em), (pointer: coarse)").matches,
     onWeak: giveUp,
-    onRest: (places) => place(places),
+    onRest: (places) => cover(places),
   });
 
-  // Where the scene is pinned, and how far the page scrolls between the opening and the project
-  let from = 0;
-  let to = 1;
-  const progress = () => (window.scrollY - from) / (to - from);
+  // The way through the page. The scene is pinned to the screen while one stage hands over to the next.
+  // Where screenshots stand between two projects, it leaves with the first and comes back with the second.
+  type Stretch = { from: number; to: number };
+  type Pin = { begin: number; top: number; end: number };
+  let way: Stretch[] = [];
+  let pins: Pin[] = [];
+  let pinned = -1;
+
+  const place = () => {
+    const y = window.scrollY;
+    const i = Math.max(0, way.findLastIndex((s) => y >= s.from));
+    return i + Math.min(1, Math.max(0, (y - way[i].from) / (way[i].to - way[i].from)));
+  };
+  const follow = (jump = false, moved = false) => {
+    const next = Math.max(0, pins.findLastIndex((p) => window.scrollY >= p.begin));
+    if (next !== pinned || moved) {
+      jump ||= next !== pinned;
+      pinned = next;
+      track.style.top = `${pins[next].top}px`;
+      track.style.height = `${pins[next].end - pins[next].top + sky.offsetHeight}px`;
+    }
+    city.scroll(place(), jump);
+  };
 
   const measure = () => {
     const y = window.scrollY;
-    const width = track.clientWidth;
-    const height = sky.offsetHeight;
-    const top = parseFloat(getComputedStyle(bandColumn).paddingTop); // the room for the bar
     const visible = parseFloat(getComputedStyle(track).minHeight);
     const hero = heroStage.getBoundingClientRect();
-    const column = bandColumn.getBoundingClientRect();
-    const stage = bandStage.getBoundingClientRect();
-
-    from = Math.max(0, hero.bottom + y - visible);
-    to = Math.max(from + 60, column.top + y);
-    const release = Math.max(to, column.bottom + y - stage.height - top);
-    track.style.top = `${from}px`;
-    track.style.height = `${release - from + height}px`;
-
-    const at = (rect: DOMRect, boxTop: number, shot: ShotName): { shot: ShotName; box: Box } => ({
+    const at = (rect: DOMRect, boxTop: number, shot: ShotName): View => ({
       shot,
       box: contain({ x: rect.left, y: boxTop, w: rect.width, h: rect.height }, SHOTS[shot].aspect),
     });
-    city.layout(width, height, [at(hero, hero.top + y - from, heroShot()), at(stage, top, "sakan")]);
-    city.scroll(progress());
+    const start = Math.max(0, hero.bottom + y - visible);
+    const legs: Leg[] = [];
+    way = [];
+    pins = [{ begin: -1, top: start, end: 0 }];
+    let leaves = start;
+    let last: View = at(hero, hero.top + y - start, heroShot());
+    bands.forEach(({ column, stage, shot }, i) => {
+      const top = parseFloat(getComputedStyle(column).paddingTop); // the room for the bar
+      const outer = column.getBoundingClientRect();
+      const rect = stage.getBoundingClientRect();
+      const rests = Math.max(leaves + 60, outer.top + y);
+      const view = at(rect, top, shot);
+      let from = leaves;
+      if (i > 0 && rests - leaves > visible * 1.15) {
+        // Far apart: arrive together with the band, once the building before is out of sight
+        from = Math.max(rests - visible, leaves + last.box.y + last.box.h);
+        last = at(rect, top, last.shot);
+        pins.push({ begin: from, top: rests, end: 0 });
+      }
+      legs.push([last, view]);
+      way.push({ from, to: rests });
+      leaves = Math.max(rests, outer.bottom + y - rect.height - top);
+      pins[pins.length - 1].end = leaves;
+      last = view;
+    });
+    city.layout(track.clientWidth, sky.offsetHeight, legs);
+    follow(false, true);
   };
 
   /** Keep the links over the buildings, also after the camera has moved. */
-  const place = (places: Box[]) => {
-    if (progress() > 0.01) return;
+  const cover = (places: Box[]) => {
+    if (place() > 0.01) return;
     const rect = heroStage.getBoundingClientRect();
     const origin = sky.getBoundingClientRect();
     places.forEach((b, i) => {
@@ -109,13 +145,12 @@ export async function mountCity(opening: HTMLElement, rtl: boolean, onGone: () =
 
   track.append(sky);
   measure();
-  city.scroll(progress(), true);
   if (!(await city.tune())) {
     dispose();
     throw new Error("Too slow for 3D");
   }
   if (gone) return nothing;
-  city.scroll(progress(), true);
+  follow(true);
   city.run(true);
   // The first frame is the still picture, drawn live. They change places between two screen refreshes.
   requestAnimationFrame(() => {
@@ -130,10 +165,10 @@ export async function mountCity(opening: HTMLElement, rtl: boolean, onGone: () =
     queued = requestAnimationFrame(() => !gone && measure());
   };
   const sizes = new ResizeObserver(remeasure);
-  for (const item of [opening, heroStage, bandStage]) sizes.observe(item);
+  for (const item of [opening, ...stages]) sizes.observe(item);
   signal.addEventListener("abort", () => sizes.disconnect());
   window.addEventListener("resize", remeasure, { signal });
-  window.addEventListener("scroll", () => city.scroll(progress()), { signal, passive: true });
+  window.addEventListener("scroll", () => follow(), { signal, passive: true });
 
   let near = true;
   const work = () => city.run(near && !document.hidden);
@@ -157,7 +192,7 @@ export async function mountCity(opening: HTMLElement, rtl: boolean, onGone: () =
     { signal, passive: true },
   );
   document.documentElement.addEventListener("pointerleave", () => city.pointer(0, 0), { signal });
-  for (const stage of [heroStage, bandStage]) {
+  for (const stage of stages) {
     let start = 0;
     stage.addEventListener("pointerdown", (e) => (start = e.clientX), { signal, passive: true });
     stage.addEventListener("pointermove", (e) => e.pointerType !== "mouse" && city.pointer(((start - e.clientX) / stage.clientWidth) * 3, 0), { signal, passive: true });

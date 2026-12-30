@@ -5,7 +5,7 @@ import { HALF, OUTLINE, PITCH } from "./tiles";
 // so the live scene starts on top of them without a jump.
 
 export type Box = { x: number; y: number; w: number; h: number };
-export type ShotName = "square" | "wide" | "ultra" | "sakan";
+export type ShotName = "square" | "wide" | "ultra" | "sakan" | "hrflow" | "codemap";
 
 type Shot = {
   /** Turn around the city and height above it, in degrees. */
@@ -24,6 +24,8 @@ export const SHOTS: Record<ShotName, Shot> = {
   wide: { turn: 31, rise: 23, focus: [0, 1, 2], gap: 0, aspect: 1.33 },
   ultra: { turn: 15, rise: 17, focus: [0, 1, 2], gap: 6, aspect: 2.13 },
   sakan: { turn: 34, rise: 21, focus: [0], gap: 16, aspect: 0.94 },
+  hrflow: { turn: 38, rise: 20, focus: [1], gap: 16, aspect: 0.69 },
+  codemap: { turn: 36, rise: 31, focus: [2], gap: 16, aspect: 1.55 },
 };
 
 export const LENS = Math.tan((18 / 2) * (Math.PI / 180));

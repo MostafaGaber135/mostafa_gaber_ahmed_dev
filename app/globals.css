@@ -165,9 +165,8 @@ img {
   display: flex;
   align-items: center;
   gap: 0.5rem clamp(1rem, 2.4vw, 2.75rem);
-  background: var(--page);
+  background: var(--page); /* changes at once, together with the text: a fade would pass through grey on grey */
   color: var(--ink);
-  transition: background-color 0.2s, color 0.2s;
 }
 .bar a {
   display: inline-flex;
@@ -540,8 +539,38 @@ h1 {
     --page: #073b3e;
   }
 }
+/* Indigo and warm paper, from the live sites of HRFlow and CodeMap */
+[data-tone="hrflow"] {
+  --page: #322b99;
+  --ink: #fff;
+  --soft: #d9d7fb;
+  --rule: rgb(255 255 255 / 0.26);
+}
+[data-tone="codemap"] {
+  --page: #f5f2ea;
+  --ink: #1c2321;
+  --soft: #55605b;
+  --rule: #d9d2c4;
+}
+@media (prefers-color-scheme: dark) {
+  [data-tone="hrflow"] {
+    --page: #211c66;
+  }
+  [data-tone="codemap"] {
+    --page: #1a1f1c;
+    --ink: #f5f2ea;
+    --soft: #b3bab5;
+    --rule: #38403b;
+  }
+}
 .band-sakan .stage {
   --shape: 0.94;
+}
+.band-hrflow .stage {
+  --shape: 0.69;
+}
+.band-codemap .stage {
+  --shape: 1.55;
 }
 
 .band-grid {
@@ -555,7 +584,7 @@ h1 {
   padding-top: var(--bar);
 }
 .stage-column .stage {
-  height: clamp(16rem, 58svh, 100cqi);
+  height: clamp(11rem, 33svh, 100cqi); /* a third of the screen, so the words come soon */
 }
 .band-words,
 .band-shots {
@@ -629,10 +658,20 @@ h1 {
   line-height: 1.5;
 }
 
+.to-screens {
+  margin-top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-underline-offset: 0.35em;
+}
+
 /* The two real screens. In a row they share one height: 16:10 beside a tall phone.
    The size hints of the pictures (Band.tsx) follow the same three layouts. */
 .band-shots {
-  margin-top: clamp(2.5rem, 7cqi, 7rem);
+  scroll-margin-top: calc(var(--bar) + 1rem);
+  margin-top: clamp(1.5rem, 3cqi, 3.5rem);
   display: grid;
   gap: 1.5rem;
 }
@@ -707,6 +746,196 @@ h1 {
   .band h2 {
     font-size: clamp(3.5rem, min(5.9cqi, 19svh), 17rem);
   }
+}
+
+/* ── After the projects ──────────────────────────────────────────────────────────────────────── */
+
+.part {
+  padding: clamp(3.5rem, 7cqi, 8rem) var(--edge) 0;
+  scroll-margin-top: 0;
+}
+.part + .part {
+  padding-top: clamp(3rem, 5cqi, 6rem);
+}
+.part h2 {
+  font-size: clamp(2rem, 1.4rem + 2.6cqi, 5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+:lang(ar) .part h2 {
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.part h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.5cqi, 1.75rem);
+  line-height: 1.35;
+}
+.part-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+@container page (min-width: 56em) {
+  .part-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 8fr);
+    gap: clamp(2rem, 5cqi, 9rem);
+  }
+}
+.job + .job {
+  margin-top: clamp(2.5rem, 4cqi, 4.5rem);
+}
+.job > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+.job > header p,
+.when,
+.education p {
+  color: var(--soft);
+}
+.job-role {
+  font-weight: 600;
+}
+/* The two promotions, drawn as what they are: steps */
+.steps {
+  list-style: none;
+  padding: 0;
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.steps li {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--ink);
+  padding: 0.6rem 0 1.4rem;
+}
+.steps strong {
+  font-weight: 600;
+  font-size: 1.15em;
+}
+.promoted {
+  color: var(--soft);
+}
+@container page (min-width: 44em) {
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+  .steps li {
+    border-inline-start: 2px solid var(--ink);
+    padding: 0.8rem 1rem 1.2rem 1rem;
+  }
+  .steps li:nth-child(1) {
+    min-height: 6.5rem;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .steps li:nth-child(2) {
+    min-height: 9.5rem;
+  }
+  .steps li:nth-child(3) {
+    min-height: 12.5rem;
+  }
+}
+.done {
+  margin-top: 1rem;
+  max-width: 46rem;
+}
+.done li {
+  padding-inline-start: 1.25rem;
+  position: relative;
+}
+.done li + li {
+  margin-top: 0.6rem;
+}
+.done li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.78em;
+  width: 0.55rem;
+  height: 2px;
+  background: currentColor;
+}
+.skills {
+  display: grid;
+  gap: 0 2rem;
+}
+.skills dt {
+  font-weight: 600;
+}
+.skills dd {
+  margin: 0 0 1.25rem;
+}
+@container page (min-width: 44em) {
+  .skills {
+    grid-template-columns: max-content minmax(0, 46rem);
+  }
+}
+.education {
+  display: grid;
+  gap: 1.75rem clamp(2rem, 4cqi, 5rem);
+}
+.education h3 {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+@container page (min-width: 90em) {
+  .education {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.contact {
+  padding-bottom: clamp(3rem, 6cqi, 7rem);
+}
+.contact .email {
+  margin-top: 0.5rem;
+  font-size: clamp(1.0625rem, 4.6cqi, 4.5rem);
+  line-height: 1.3;
+}
+.contact .email a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  overflow-wrap: anywhere;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+.contact h3 {
+  margin-top: 2.25rem;
+}
+.contact h3 + .actions {
+  margin-top: 0.75rem;
+}
+.contact .button {
+  flex: 0 1 auto;
+}
+.copy-label {
+  display: grid;
+}
+.copy-label > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.copy-label > [data-on="true"] {
+  visibility: visible;
+}
+.copy-failed {
+  align-self: center;
+}
+button.button {
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.foot {
+  padding: 1.25rem var(--edge) max(1.5rem, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--rule);
+  color: var(--soft);
 }
 
 /* ── Changing language ───────────────────────────────────────────────────────────────────────── */
