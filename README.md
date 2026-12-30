@@ -1,45 +1,53 @@
-# Mostafa Gaber Ahmed — Portfolio
+# Mostafa Gaber Ahmed, portfolio
 
-Next.js 16 (App Router) + TypeScript. Every page is pre-rendered to static HTML for the best SEO.
+https://mostafagaberahmed.com
 
-## Run locally
+A static site in English (`/`) and Arabic (`/ar/`), with a small 3D city made of three projects. Next.js, TypeScript and plain CSS. The only other library is `three`, for the city.
+
+## Run it
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev      # http://localhost:3000
+npm run build    # writes the finished site to out/
 ```
 
-## Build
+## Where things are
+
+| What | Where |
+| --- | --- |
+| All texts, links and the site address | `lib/content.ts` |
+| Page sections | `components/` |
+| Styles | `app/globals.css` |
+| Title, share image, structured data | `app/shell.tsx` |
+| The 3D city | `lib/city/` |
+| CV files | `public/cv/` (keep the file names) |
+| Project screenshots | `public/shots/` |
+
+## The city
+
+Every shape is built in code; there are no downloaded models. `lib/city/tiles.ts` holds the buildings, `palette.ts` the colours for day and night, `shots.ts` the camera positions, `scene.ts` the movement and `mount.ts` the connection with the page.
+
+The 3D loads after the text, over a still picture of the same scene. The still picture stays when the visitor asks for less motion or less data, when WebGL is missing, or when the device is too slow.
+
+After changing a shape, a colour or a camera position:
 
 ```bash
-npm run build      # outputs the finished site to /out
+node scripts/bake-light.mts        # only after changing a shape
+npm i --no-save esbuild playwright
+node scripts/render-stills.mjs     # draws the still pictures again
 ```
+
+## Visitor statistics
+
+Umami Cloud, without cookies. Set `NEXT_PUBLIC_UMAMI_WEBSITE_ID` in the Vercel project (Settings, Environment Variables, Production) and deploy again. Without it nothing is loaded. It only counts on `mostafagaberahmed.com`, never on localhost or previews.
+
+Events: `section_view`, `demo_open`, `cv_download`, `contact_click`, `language_switch`, `scene_open`. To see where visitors come from, share links such as `https://mostafagaberahmed.com/?utm_source=company-name`.
 
 ## Deploy
 
-**Option A: any web server (shared hosting, cPanel, Nginx, Apache)**
-Upload the **contents** of `/out` to your site's public folder (for example `public_html`). Done.
+Vercel builds the site from the `main` branch after each push. The folder `out/` is not in git.
 
-**Option B: Vercel or Netlify**
-Push this folder to GitHub and import the repo. Build command `npm run build`, output folder `out`.
+## Licences
 
-**Option C: Node server (VPS)**
-Remove `output: "export"` from `next.config.ts`, then:
-```bash
-npm run build
-npm start          # serves on port 3000, put Nginx in front of it
-```
-
-## SEO included
-
-- Title, description, keywords, canonical URL, Open Graph and Twitter tags (`app/layout.tsx`)
-- `robots.txt` and `sitemap.xml` generated at build time
-- JSON-LD `Person` structured data so Google understands who you are (`app/page.tsx`)
-- Self-hosted fonts, no layout shift, no external requests
-
-After deploying, add the site in **Google Search Console** and submit `https://mostafagaberahmed.site/sitemap.xml`.
-
-## Edit content
-
-All text lives in `lib/data.ts`: projects, experience, skills, and contact info.
-If the domain changes, update `site.url` there.
+Typeface: Alexandria, SIL Open Font License (`app/fonts/ALEXANDRIA-LICENSE.txt`).

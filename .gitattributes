@@ -1,0 +1,4 @@
+# Never change line endings inside these files
+*.pdf binary
+*.webp binary
+*.woff2 binary
