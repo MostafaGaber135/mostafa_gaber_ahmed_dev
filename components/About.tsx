@@ -1,5 +1,6 @@
 import { links, skills, type Locale, type Text } from "@/lib/content";
 import CopyEmail from "./CopyEmail";
+import { whole } from "./whole";
 
 /** What comes after the projects: quiet, in the colours of the page. */
 export default function About({ t, locale }: { t: Text; locale: Locale }) {
@@ -27,7 +28,7 @@ export default function About({ t, locale }: { t: Text; locale: Locale }) {
                   </li>
                 ))}
               </ol>
-              <ul className="done">{first.done.map((d) => <li key={d}>{d}</li>)}</ul>
+              <ul className="done">{first.done.map((d) => <li key={d}>{whole(d)}</li>)}</ul>
             </article>
             {others.map((job) => (
               <article className="job" key={job.company}>
@@ -36,7 +37,7 @@ export default function About({ t, locale }: { t: Text; locale: Locale }) {
                   <p>{job.when}</p>
                 </header>
                 <p className="job-role">{job.role}</p>
-                <ul className="done">{job.done.map((d) => <li key={d}>{d}</li>)}</ul>
+                <ul className="done">{job.done.map((d) => <li key={d}>{whole(d)}</li>)}</ul>
               </article>
             ))}
           </div>

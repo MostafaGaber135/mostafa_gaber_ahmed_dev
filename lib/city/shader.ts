@@ -129,6 +129,10 @@ varying vec3 vLocal;
 varying float vGloss;
 varying float vSky;
 
+// The building that leaves dissolves at the edge of its place, before it reaches the words beside it
+uniform vec3 brink;      // where, over how many pixels (the sign says to which side), and how much
+float stay() { return mix(1.0, smoothstep(0.0, 1.0, (gl_FragCoord.x - brink.x) / brink.y), brink.z); }
+
 vec3 encode(vec3 c) { return max(1.055 * pow(max(c, 0.0), vec3(0.416666667)) - 0.055, 0.0); }
 
 void main() {
@@ -167,7 +171,7 @@ void main() {
   // A building that is not chosen gives its colour back to the model
   float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));
   color = mix(vec3(grey) * 0.75 + skyColor * 0.12, color, tint) * lift;
-  gl_FragColor = vec4(encode(color) + (grain() - 0.5) / 255.0, 1.0);
+  gl_FragColor = vec4(encode(color) + (grain() - 0.5) / 255.0, 1.0) * stay();
 }
 `;
 
@@ -209,8 +213,12 @@ uniform vec4 area;
 uniform vec4 tiles;      // x of each tile, and half a tile
 uniform vec3 tilesShown;
 uniform vec2 strength;   // cast shadow, contact shadow
+uniform vec2 gone;       // the ground before this place belongs to the building that leaves: how much shadow it still has
 uniform vec4 picture;    // centre and half size of the still picture, in pixels
 varying vec3 vWorld;
+// The building that leaves dissolves at the edge of its place, before it reaches the words beside it
+uniform vec3 brink;      // where, over how many pixels (the sign says to which side), and how much
+float stay() { return mix(1.0, smoothstep(0.0, 1.0, (gl_FragCoord.x - brink.x) / brink.y), brink.z); }
 void main() {
   float away = 1e3;
   float touch = 0.0;
@@ -223,9 +231,10 @@ void main() {
   }
   // Gone before the edge of the still picture, so nothing is cut there and nothing changes when 3D starts
   vec2 rim = 1.0 - smoothstep(0.72, 1.0, abs(gl_FragCoord.xy - picture.xy) / picture.zw);
-  float fade = (1.0 - smoothstep(2.0, 7.5, away)) * rim.x * rim.y;
+  float fade = (1.0 - smoothstep(2.0, 7.5, away)) * rim.x * rim.y * stay();
   if (fade <= 0.0) discard;
   float dim = texture2D(shade, (vWorld.xz - area.xy) / area.zw).r;
+  fade *= mix(gone.y, 1.0, smoothstep(gone.x - 1.5, gone.x + 1.5, vWorld.x));
   float a = 1.0 - (1.0 - dim * strength.x * fade) * (1.0 - touch * strength.y * fade);
   float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   gl_FragColor = vec4(0.0, 0.0, 0.0, a + (grain - 0.5) / 255.0 * step(0.004, a));

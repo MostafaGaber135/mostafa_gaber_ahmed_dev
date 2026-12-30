@@ -102,7 +102,9 @@ export async function mountCity(opening: HTMLElement, rtl: boolean, onGone: () =
       const outer = column.getBoundingClientRect();
       const rect = stage.getBoundingClientRect();
       const rests = Math.max(leaves + 60, outer.top + y);
-      const view = at(rect, top, shot);
+      const beside = rect.width < track.clientWidth * 0.7;
+      const right = rect.left + rect.width / 2 > track.clientWidth / 2;
+      const view: View = { ...at(rect, top, shot), brink: beside ? { x: right ? rect.left : rect.right, side: right ? 1 : -1 } : undefined };
       let from = leaves;
       if (i > 0 && rests - leaves > visible * 1.15) {
         // Far apart: arrive together with the band, once the building before is out of sight

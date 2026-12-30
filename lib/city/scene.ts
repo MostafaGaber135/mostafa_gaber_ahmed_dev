@@ -34,7 +34,12 @@ import { basis, buildingPoints, LENS, SHOTS, solve, tileX, type Box, type ShotNa
 import type { Solid } from "./solid";
 import { CLOCK, HALF, hand, LEDGER, LINE, person, PITCH, QUEUE, sheet, STOPS, TILES, trainCar } from "./tiles";
 
-export type View = { shot: ShotName; box: Box };
+export type View = {
+  shot: ShotName;
+  box: Box;
+  /** Where the words begin, when they stand beside the building: a place on the screen and the side of the building. */
+  brink?: { x: number; side: 1 | -1 };
+};
 /** One stretch of the way: from one stop of the camera to the next. */
 export type Leg = readonly [from: View, to: View];
 export type CityOptions = {
@@ -336,6 +341,7 @@ export class City {
         tile: { value: i },
         tint: { value: 1 },
         lift: { value: 1 },
+        brink: { value: new Vector3(0, 1, 0) },
         lampAt: { value: spots.map(([x, y, z]) => new Vector3(x, y, z)) },
         lampColor: { value: spots.map(([, , , r, g, b]) => new Vector3(r, g, b)) },
       },
@@ -375,7 +381,7 @@ export class City {
     const floor = new ShaderMaterial({
       vertexShader: floorVertex,
       fragmentShader: floorFragment,
-      uniforms: { area: this.shared.area, shade: { value: this.shadeMap.texture }, tiles: { value: new Vector4(0, 0, 0, HALF - 0.1) }, tilesShown: { value: [1, 1, 1] }, strength: { value: new Vector2() }, picture: { value: new Vector4() } },
+      uniforms: { area: this.shared.area, shade: { value: this.shadeMap.texture }, tiles: { value: new Vector4(0, 0, 0, HALF - 0.1) }, tilesShown: { value: [1, 1, 1] }, strength: { value: new Vector2() }, picture: { value: new Vector4() }, gone: { value: new Vector2(-1000, 1) }, brink: { value: new Vector3(0, 1, 0) } },
       blending: NoBlending,
       depthWrite: false,
     });
@@ -854,17 +860,24 @@ export class City {
 
     // Tiles part when one of them comes forward
     const single = p < 0.015 && visit ? a : closer > 0.985 ? b : null;
+    const brink = visit ? this.legs[leg][1].brink : undefined;
+    const ratio = this.renderer.getPixelRatio();
     const shown: number[] = [];
     this.tiles.forEach((tile, i) => {
       tile.position.x = tileAt(i);
-      tile.visible = !single || single.focus.includes(i);
+      const coming = b.focus.includes(i);
+      tile.visible = (!single || single.focus.includes(i)) && (coming || !brink || e < 0.97);
       shown.push(tile.visible ? 1 : 0);
       const u = this.materials[i].uniforms;
+      u.brink.value.set((brink?.x ?? 0) * ratio, 130 * ratio * (brink?.side ?? 1), brink && !coming ? smooth(clamp(p / 0.12)) : 0);
       (this.materials[i].userData.lamps as number[][]).forEach(([x, y, z], k) => u.lampAt.value[k].set(x + tile.position.x, y, z));
     });
     const floor = this.materials[3].uniforms;
     floor.tiles.value.set(this.tiles[0].position.x, this.tiles[1].position.x, this.tiles[2].position.x, HALF - 0.1);
     floor.tilesShown.value = shown;
+    if (brink) floor.gone.value.set((tileAt(a.focus[0]) + tileAt(b.focus[0])) / 2, 1 - smooth(clamp((e - 0.55) / 0.35)));
+    else floor.gone.value.set(-1000, 1);
+    floor.brink.value.set((brink?.x ?? 0) * ratio, 130 * ratio * (brink?.side ?? 1), brink ? smooth(clamp(Math.min(p, 1 - p) / 0.12)) : 0);
     const px = this.renderer.getPixelRatio();
     const reach = (0.5 + BLEED) * px;
     floor.picture.value.set((box.x + box.w / 2) * px, (this.height - box.y - box.h / 2) * px, box.w * reach, box.h * reach);
