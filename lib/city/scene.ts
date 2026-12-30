@@ -19,6 +19,7 @@ import {
   RedFormat,
   Scene,
   ShaderMaterial,
+  Sphere,
   Texture,
   UnsignedIntType,
   Vector2,
@@ -96,6 +97,9 @@ const WAITING = 6;
 const DWELL = 0.55;
 const SPEED = 2.6;
 
+/** Lets the browser answer the visitor between two steps of work. */
+const pause = () => new Promise<void>((done) => setTimeout(done));
+
 /** Same shuffle every time, so the still picture and the live scene agree. */
 function shuffled(n: number, seed: number) {
   const list = Array.from({ length: n }, (_, i) => i);
@@ -114,6 +118,7 @@ function geometryOf(solid: Solid, sky?: Uint8Array) {
   g.setAttribute("normal", new BufferAttribute(Int8Array.from(solid.normal, (v) => Math.round(v * 127)), 3, true));
   g.setAttribute("slot", new BufferAttribute(Uint8Array.from(solid.slot), 1));
   g.setAttribute("sky", new BufferAttribute(sky?.length === count ? sky : new Uint8Array(count).fill(235), 1, true));
+  g.boundingSphere = new Sphere(); // never asked for: nothing here is left out by distance
   g.setIndex(new BufferAttribute(count > 65535 ? new Uint32Array(solid.index) : new Uint16Array(solid.index), 1));
   return g;
 }
@@ -267,13 +272,13 @@ export class City {
 
   /** Builds the city in small steps, so the page stays responsive, and compiles without blocking. */
   async load(light: { sky: readonly Uint8Array[]; ground: HTMLImageElement }) {
-    const pause = () => new Promise<void>((done) => setTimeout(done));
     this.shared.groundLight.value.image = light.ground;
     this.shared.groundLight.value.needsUpdate = true;
     for (let i = 0; i < TILES.length; i++) {
-      this.buildTile(i, light.sky[i]);
       await pause();
+      await this.buildTile(i, light.sky[i]);
     }
+    await pause();
     this.buildMoving();
     await pause();
     await Promise.all([this.renderer.compileAsync(this.scene, this.camera), this.renderer.compileAsync(this.shadeScene, this.sun)]);
@@ -283,6 +288,7 @@ export class City {
   async tune() {
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
     const cost = async (frames: number) => {
+      await pause();
       const start = performance.now();
       for (let i = 0; i < frames; i++) {
         this.sunDirty = true;
@@ -296,11 +302,14 @@ export class City {
       return { all: (performance.now() - start) / frames, script: script / frames };
     };
     let before = Infinity;
+    this.fit();
+    this.update(0);
+    await this.warmUp();
     for (;;) {
       this.fit();
       this.update(0);
       await cost(1); // the first one also prepares memory, so it does not count
-      const [a, b] = [await cost(2), await cost(2)];
+      const [a, b] = [await cost(1), await cost(1)].sort((x, y) => x.all - y.all);
       const all = Math.min(a.all, b.all);
       const script = Math.min(a.script, b.script);
       if (document.hidden || all <= GOOD) return true;
@@ -317,6 +326,26 @@ export class City {
     }
   }
 
+  /** The first drawing prepares everything on the graphics chip. Tile by tile it never holds the page for long. */
+  private async warmUp() {
+    const shown = this.tiles.map((t) => t.visible);
+    const r = this.renderer;
+    for (const [target, camera, depth] of [[this.sunMap, this.sun, true], [null, this.camera, false]] as const) {
+      for (let i = 0; i < this.tiles.length; i++) {
+        await pause();
+        this.tiles.forEach((t, k) => (t.visible = k === i));
+        if (depth) this.scene.overrideMaterial = this.depth;
+        r.setRenderTarget(target);
+        r.render(this.scene, camera);
+        r.setRenderTarget(null);
+        this.scene.overrideMaterial = null;
+      }
+    }
+    this.tiles.forEach((t, k) => (t.visible = shown[k]));
+    this.sunDirty = true;
+    await pause();
+  }
+
   private makeSunMap() {
     const size = QUALITY[this.level].map;
     if (this.sunMap?.width === size) return;
@@ -330,8 +359,9 @@ export class City {
     this.sunDirty = true;
   }
 
-  private buildTile(i: number, sky: Uint8Array) {
+  private async buildTile(i: number, sky: Uint8Array) {
     const { solid, lamps } = TILES[i]();
+    await pause();
     const spots = Array.from({ length: 8 }, (_, k) => lamps[k] ?? [0, 0, 0, 0, 0, 0]);
     const material = new ShaderMaterial({
       vertexShader: modelVertex,
