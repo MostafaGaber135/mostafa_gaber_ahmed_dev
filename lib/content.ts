@@ -98,8 +98,8 @@ const en = {
   promoted: "Promoted",
   steps: [
     { role: "Frontend Intern", when: "Jan to Mar 2026" },
-    { role: "Frontend Developer", when: "Apr to May 2026" },
-    { role: "Full-Stack Developer", when: "Jun 2026 to present" },
+    { role: "Frontend Developer", when: "Apr to Jun 2026" },
+    { role: "Full-Stack Developer", when: "Jul 2026 to present" },
   ],
   jobs: [
     {
@@ -204,8 +204,8 @@ const ar: typeof en = {
   promoted: "ترقية",
   steps: [
     { role: "متدرب Frontend", when: "يناير إلى مارس 2026" },
-    { role: "مطوّر Frontend", when: "أبريل إلى مايو 2026" },
-    { role: "مطوّر Full-Stack", when: "من يونيو 2026 حتى الآن" },
+    { role: "مطوّر Frontend", when: "أبريل إلى يونيو 2026" },
+    { role: "مطوّر Full-Stack", when: "من يوليو 2026 حتى الآن" },
   ],
   jobs: [
     {
