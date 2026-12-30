@@ -321,7 +321,7 @@ main {
 }
 .spot span {
   position: absolute;
-  bottom: calc(100% + 0.5rem);
+  bottom: calc(100% + 0.5rem - var(--drop, 0px));
   left: 50%;
   padding: 0.3rem 0.8rem;
   border-radius: 0.5rem;

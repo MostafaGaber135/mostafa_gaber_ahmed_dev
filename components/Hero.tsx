@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, SyntheticEvent } from "react";
 import { links, PROJECTS, type Locale, type Text } from "@/lib/content";
 import { SPOTS } from "@/lib/city/spots";
 import { CityPicture } from "./Picture";
@@ -15,6 +15,14 @@ const spotStyle = (i: number, locale: Locale) => {
     vars[`--${name}-h`] = `${h}%`;
   }
   return vars as CSSProperties;
+};
+
+/** The name stands above its building. Where the bar is in the way, it comes down just far enough to be read. */
+const keepNameClear = ({ currentTarget: spot }: SyntheticEvent<HTMLElement>) => {
+  const bar = document.querySelector(".bar")?.getBoundingClientRect().bottom ?? 0;
+  const gap = 8;
+  const needed = Math.max(0, bar) + spot.querySelector("span")!.offsetHeight + gap * 2;
+  spot.style.setProperty("--drop", `${Math.max(0, needed - spot.getBoundingClientRect().top)}px`);
 };
 
 export default function Hero({ t, locale }: { t: Text; locale: Locale }) {
@@ -36,7 +44,7 @@ export default function Hero({ t, locale }: { t: Text; locale: Locale }) {
         <nav className="frame spots" aria-label={t.city}>
           <div>
             {PROJECTS.map((id, i) => (
-              <a className="spot" key={id} href={`#${id}`} data-count={`scene_open:building:${id}`} style={spotStyle(i, locale)} draggable={false}><span>{t.names[id]}</span></a>
+              <a className="spot" key={id} href={`#${id}`} data-count={`scene_open:building:${id}`} style={spotStyle(i, locale)} draggable={false} onPointerEnter={keepNameClear} onPointerMove={keepNameClear} onFocus={keepNameClear}><span>{t.names[id]}</span></a>
             ))}
           </div>
         </nav>
